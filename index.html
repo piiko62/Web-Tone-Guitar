@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- JUDUL & TAGLINE WEBSITE -->
+  <title>Your Tone — Preset, IR &amp; NAM</title>
+  <meta name="description" content="Koleksi Preset Efek Gitar, Impulse Responses (IR), dan file Neural Amp Modeler (NAM) siap pakai untuk sound gitar profesional.">
+
+  <!-- FAVICON (ISI DENGAN URL .PNG DARI FLATICON) -->
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/831/831280.png">
+  <link rel="shortcut icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/831/831280.png">
+  <link rel="apple-touch-icon" href="preview.png">
+
+  <!-- META TAG WHATSAPP / OPEN GRAPH PREVIEW -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Your Tone">
+  <meta property="og:url" content="https://yt.nuruldigital.my.id/">
+  <meta property="og:title" content="Your Tone — Preset, IR &amp; NAM">
+  <meta property="og:description" content="Preset Efek Gitar, Impulse Responses (IR) &amp; File NAM siap pakai untuk sound gitar profesional.">
+  <meta property="og:image" content="https://yt.nuruldigital.my.id/preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- META TAG TWITTER / TELEGRAM -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Your Tone — Preset, IR &amp; NAM">
+  <meta name="twitter:description" content="Preset Efek Gitar, Impulse Responses (IR) &amp; File NAM siap pakai untuk sound gitar profesional.">
+  <meta name="twitter:image" content="https://yt.nuruldigital.my.id/preview.png">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #111317;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+    }
+
+    /* TOMBOL FLOATING FULLSCREEN */
+    .fs-float-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #111317;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+      opacity: 0.88;
+      user-select: none;
+    }
+
+    .fs-float-btn:hover {
+      opacity: 1;
+      background: #fbbf24;
+      transform: translateY(-1px);
+    }
+
+    .fs-float-btn:active {
+      transform: scale(0.96);
+    }
+
+    .fs-float-btn.is-active {
+      background: rgba(33, 37, 41, 0.85);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <iframe
+    id="appFrame"
+    src="https://script.google.com/a/~/macros/s/AKfycbyP0Yh9XELaHUjWwGY5dn8Oj6w5TG6HDP-S7-_V3oQhk7lZeIGFMix_L9HPrfHC0bOn/exec"
+    title="Your Tone — Preset, IR &amp; NAM"
+    allow="geolocation; fullscreen"
+    allowfullscreen>
+  </iframe>
+
+  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Layar Penuh (F11)" aria-label="Toggle Layar Penuh">
+    <span id="fsIcon">⛶</span>
+    <span id="fsLabel">Layar Penuh</span>
+  </button>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('fsToggleBtn');
+      const icon = document.getElementById('fsIcon');
+      const label = document.getElementById('fsLabel');
+
+      function getFullscreenElement() {
+        return document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          null;
+      }
+
+      function enterFullscreen() {
+        const el = document.documentElement;
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+        if (el.mozRequestFullScreen) return el.mozRequestFullScreen();
+        if (el.msRequestFullscreen) return el.msRequestFullscreen();
+      }
+
+      function exitFullscreen() {
+        if (document.exitFullscreen) return document.exitFullscreen();
+        if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+        if (document.mozCancelFullScreen) return document.mozCancelFullScreen();
+        if (document.msExitFullscreen) return document.msExitFullscreen();
+      }
+
+      function updateButtonUI() {
+        const isFull = !!getFullscreenElement();
+        btn.classList.toggle('is-active', isFull);
+        icon.textContent = isFull ? '✕' : '⛶';
+        label.textContent = isFull ? 'Keluar' : 'Layar Penuh';
+        btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Layar Penuh (F11)';
+      }
+
+      btn.addEventListener('click', function () {
+        if (getFullscreenElement()) {
+          exitFullscreen();
+        } else {
+          const req = enterFullscreen();
+          if (req && typeof req.catch === 'function') {
+            req.catch(function () {});
+          }
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateButtonUI);
+      document.addEventListener('webkitfullscreenchange', updateButtonUI);
+    })();
+  </script>
+
+</body>
+</html>
