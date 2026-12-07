@@ -48,29 +48,37 @@
       display: block;
     }
 
-    /* TOMBOL FLOATING FULLSCREEN (GESER VERTIKAL) */
+    /* TOMBOL FLOATING FULLSCREEN — DESKTOP: VERTIKAL SLIM DI TENGAH KANAN */
     .fs-float-btn {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
       z-index: 9999;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.92);
       color: #111317;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: grab;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
       backdrop-filter: blur(6px);
-      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
-      opacity: 0.88;
+      transition: background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0.85;
       user-select: none;
-      touch-action: none; /* Mencegah scroll browser ikut tertarik saat geser di HP */
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .fs-float-btn.is-moved {
+      transform: none;
     }
 
     .fs-float-btn:hover {
@@ -82,18 +90,56 @@
       cursor: grabbing;
       transition: none;
       opacity: 1;
-      transform: scale(1.03);
+      transform: scale(1.05);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
     }
 
     .fs-float-btn.is-active {
-      background: rgba(33, 37, 41, 0.85);
+      background: rgba(33, 37, 41, 0.88);
       color: #ffffff;
     }
 
     .fs-drag-grip {
-      opacity: 0.6;
+      opacity: 0.55;
       font-size: 12px;
-      letter-spacing: -1px;
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+
+    .fs-icon-svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .fs-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
+
+    /* TAMPILAN MOBILE: IKON BULAT KECIL DENGAN KOTAK DI DALAMNYA */
+    @media (max-width: 768px) {
+      .fs-float-btn {
+        flex-direction: row;
+        right: 10px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .fs-drag-grip,
+      .fs-label {
+        display: none;
+      }
+
+      .fs-icon-svg {
+        width: 20px;
+        height: 20px;
+      }
     }
   </style>
 </head>
@@ -108,18 +154,23 @@
   </iframe>
 
   <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Layar Penuh | Geser: Naik/Turun" aria-label="Toggle Layar Penuh">
-    <span class="fs-drag-grip">⋮</span>
-    <span id="fsIcon">⛶</span>
-    <span id="fsLabel">Layar Penuh</span>
+    <span class="fs-drag-grip">⋯</span>
+    <svg id="fsIconSvg" class="fs-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+    </svg>
+    <span id="fsLabel" class="fs-label">Layar Penuh</span>
   </button>
 
   <script>
     (function () {
       const btn = document.getElementById('fsToggleBtn');
       const frame = document.getElementById('appFrame');
-      const icon = document.getElementById('fsIcon');
+      const iconSvg = document.getElementById('fsIconSvg');
       const label = document.getElementById('fsLabel');
-      const STORAGE_KEY = 'yt_fs_btn_top';
+      const STORAGE_KEY = 'yt_fs_btn_top_v2';
+
+      const ICON_ENTER = '<rect x="4" y="4" width="16" height="16" rx="2"></rect>';
+      const ICON_EXIT = '<path d="M18 6L6 18M6 6l12 12"></path>';
 
       let isDragging = false;
       let hasMoved = false;
@@ -132,16 +183,14 @@
         return Math.min(Math.max(val, minTop), maxTop);
       }
 
-      // Pulihkan posisi vertikal terakhir jika pernah digeser
       try {
         const savedTop = localStorage.getItem(STORAGE_KEY);
         if (savedTop !== null && !isNaN(parseFloat(savedTop))) {
-          btn.style.bottom = 'auto';
+          btn.classList.add('is-moved');
           btn.style.top = clampTop(parseFloat(savedTop)) + 'px';
         }
       } catch (e) {}
 
-      // Geser Vertikal (Pointer Events: mendukung Mouse & Touch)
       btn.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
         isDragging = true;
@@ -157,14 +206,12 @@
 
         if (!hasMoved && Math.abs(dy) > 5) {
           hasMoved = true;
-          btn.classList.add('is-dragging');
+          btn.classList.add('is-moved', 'is-dragging');
           frame.style.pointerEvents = 'none';
         }
 
         if (hasMoved) {
-          const newTop = clampTop(startTop + dy);
-          btn.style.bottom = 'auto';
-          btn.style.top = newTop + 'px';
+          btn.style.top = clampTop(startTop + dy) + 'px';
         }
       });
 
@@ -181,7 +228,6 @@
           try {
             localStorage.setItem(STORAGE_KEY, parseFloat(btn.style.top));
           } catch (err) {}
-          // Reset hasMoved setelah event click selesai diproses
           setTimeout(function () { hasMoved = false; }, 50);
         }
       }
@@ -189,14 +235,12 @@
       btn.addEventListener('pointerup', endDrag);
       btn.addEventListener('pointercancel', endDrag);
 
-      // Jaga posisi tetap aman saat layar di-resize / HP diputar
       window.addEventListener('resize', function () {
-        if (btn.style.top) {
+        if (btn.classList.contains('is-moved') && btn.style.top) {
           btn.style.top = clampTop(parseFloat(btn.style.top)) + 'px';
         }
       });
 
-      // Logika Fullscreen
       function getFullscreenElement() {
         return document.fullscreenElement ||
           document.webkitFullscreenElement ||
@@ -223,7 +267,7 @@
       function updateButtonUI() {
         const isFull = !!getFullscreenElement();
         btn.classList.toggle('is-active', isFull);
-        icon.textContent = isFull ? '✕' : '⛶';
+        iconSvg.innerHTML = isFull ? ICON_EXIT : ICON_ENTER;
         label.textContent = isFull ? 'Keluar' : 'Layar Penuh';
         btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Klik: Layar Penuh | Geser: Naik/Turun';
       }
@@ -250,8 +294,4 @@
   </script>
 
 </body>
-</html>
-  </script>
-
-</body>
-</html>
+</html>  
