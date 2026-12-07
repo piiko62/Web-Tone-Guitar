@@ -48,7 +48,7 @@
       display: block;
     }
 
-    /* TOMBOL FLOATING FULLSCREEN — DESKTOP: VERTIKAL SLIM DI TENGAH KANAN */
+    /* TOMBOL FLOATING FULLSCREEN — EFEK OVERLAY SEMI-TRANSPARAN */
     .fs-float-btn {
       position: fixed;
       right: 10px;
@@ -61,17 +61,18 @@
       justify-content: center;
       gap: 8px;
       padding: 12px 8px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.92);
-      color: #111317;
+      background: rgba(245, 158, 11, 0.28);
+      color: #fef3c7;
       font-size: 12px;
       font-weight: 700;
       cursor: grab;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
-      backdrop-filter: blur(6px);
-      transition: background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-      opacity: 0.85;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0.78;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -83,7 +84,9 @@
 
     .fs-float-btn:hover {
       opacity: 1;
-      background: #fbbf24;
+      background: rgba(245, 158, 11, 0.85);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #111317;
     }
 
     .fs-float-btn.is-dragging {
@@ -91,33 +94,17 @@
       transition: none;
       opacity: 1;
       transform: scale(1.05);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
     .fs-float-btn.is-active {
-      background: rgba(33, 37, 41, 0.88);
+      background: rgba(17, 19, 23, 0.45);
+      border-color: rgba(255, 255, 255, 0.25);
       color: #ffffff;
     }
 
-    .fs-drag-grip {
-      opacity: 0.55;
-      font-size: 12px;
-      line-height: 1;
-      letter-spacing: 1px;
-    }
-
-    .fs-icon-svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .fs-label {
-      writing-mode: vertical-rl;
-      text-orientation: mixed;
-      letter-spacing: 0.4px;
-      line-height: 1;
+    .fs-float-btn.is-active:hover {
+      background: rgba(17, 19, 23, 0.82);
     }
 
     /* TAMPILAN MOBILE: IKON BULAT KECIL DENGAN KOTAK DI DALAMNYA */
@@ -155,8 +142,11 @@
 
   <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Layar Penuh | Geser: Naik/Turun" aria-label="Toggle Layar Penuh">
     <span class="fs-drag-grip">⋯</span>
-    <svg id="fsIconSvg" class="fs-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+    <svg id="fsIconSvg" class="fs-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+      <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
     </svg>
     <span id="fsLabel" class="fs-label">Layar Penuh</span>
   </button>
@@ -169,8 +159,8 @@
       const label = document.getElementById('fsLabel');
       const STORAGE_KEY = 'yt_fs_btn_top_v2';
 
-      const ICON_ENTER = '<rect x="4" y="4" width="16" height="16" rx="2"></rect>';
-      const ICON_EXIT = '<path d="M18 6L6 18M6 6l12 12"></path>';
+      const ICON_ENTER = '<path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M21 16v3a2 2 0 0 1-2 2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path>';
+      const ICON_EXIT  = '<path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>';
 
       let isDragging = false;
       let hasMoved = false;
