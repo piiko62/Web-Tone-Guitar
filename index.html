@@ -48,7 +48,7 @@
       display: block;
     }
 
-    /* TOMBOL FLOATING FULLSCREEN */
+    /* TOMBOL FLOATING FULLSCREEN (GESER VERTIKAL) */
     .fs-float-btn {
       position: fixed;
       right: 16px;
@@ -64,27 +64,36 @@
       color: #111317;
       font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
+      cursor: grab;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(6px);
       transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
       opacity: 0.88;
       user-select: none;
+      touch-action: none; /* Mencegah scroll browser ikut tertarik saat geser di HP */
     }
 
     .fs-float-btn:hover {
       opacity: 1;
       background: #fbbf24;
-      transform: translateY(-1px);
     }
 
-    .fs-float-btn:active {
-      transform: scale(0.96);
+    .fs-float-btn.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      opacity: 1;
+      transform: scale(1.03);
     }
 
     .fs-float-btn.is-active {
       background: rgba(33, 37, 41, 0.85);
       color: #ffffff;
+    }
+
+    .fs-drag-grip {
+      opacity: 0.6;
+      font-size: 12px;
+      letter-spacing: -1px;
     }
   </style>
 </head>
@@ -98,7 +107,8 @@
     allowfullscreen>
   </iframe>
 
-  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Layar Penuh (F11)" aria-label="Toggle Layar Penuh">
+  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Layar Penuh | Geser: Naik/Turun" aria-label="Toggle Layar Penuh">
+    <span class="fs-drag-grip">⋮</span>
     <span id="fsIcon">⛶</span>
     <span id="fsLabel">Layar Penuh</span>
   </button>
@@ -106,9 +116,87 @@
   <script>
     (function () {
       const btn = document.getElementById('fsToggleBtn');
+      const frame = document.getElementById('appFrame');
       const icon = document.getElementById('fsIcon');
       const label = document.getElementById('fsLabel');
+      const STORAGE_KEY = 'yt_fs_btn_top';
 
+      let isDragging = false;
+      let hasMoved = false;
+      let startY = 0;
+      let startTop = 0;
+
+      function clampTop(val) {
+        const minTop = 12;
+        const maxTop = Math.max(minTop, window.innerHeight - btn.offsetHeight - 12);
+        return Math.min(Math.max(val, minTop), maxTop);
+      }
+
+      // Pulihkan posisi vertikal terakhir jika pernah digeser
+      try {
+        const savedTop = localStorage.getItem(STORAGE_KEY);
+        if (savedTop !== null && !isNaN(parseFloat(savedTop))) {
+          btn.style.bottom = 'auto';
+          btn.style.top = clampTop(parseFloat(savedTop)) + 'px';
+        }
+      } catch (e) {}
+
+      // Geser Vertikal (Pointer Events: mendukung Mouse & Touch)
+      btn.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true;
+        hasMoved = false;
+        startY = e.clientY;
+        startTop = btn.getBoundingClientRect().top;
+        btn.setPointerCapture(e.pointerId);
+      });
+
+      btn.addEventListener('pointermove', function (e) {
+        if (!isDragging) return;
+        const dy = e.clientY - startY;
+
+        if (!hasMoved && Math.abs(dy) > 5) {
+          hasMoved = true;
+          btn.classList.add('is-dragging');
+          frame.style.pointerEvents = 'none';
+        }
+
+        if (hasMoved) {
+          const newTop = clampTop(startTop + dy);
+          btn.style.bottom = 'auto';
+          btn.style.top = newTop + 'px';
+        }
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        btn.classList.remove('is-dragging');
+        frame.style.pointerEvents = '';
+        try {
+          btn.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+
+        if (hasMoved) {
+          try {
+            localStorage.setItem(STORAGE_KEY, parseFloat(btn.style.top));
+          } catch (err) {}
+          // Reset hasMoved setelah event click selesai diproses
+          setTimeout(function () { hasMoved = false; }, 50);
+        }
+      }
+
+      btn.addEventListener('pointerup', endDrag);
+      btn.addEventListener('pointercancel', endDrag);
+
+      // Jaga posisi tetap aman saat layar di-resize / HP diputar
+      window.addEventListener('resize', function () {
+        if (btn.style.top) {
+          btn.style.top = clampTop(parseFloat(btn.style.top)) + 'px';
+        }
+      });
+
+      // Logika Fullscreen
       function getFullscreenElement() {
         return document.fullscreenElement ||
           document.webkitFullscreenElement ||
@@ -137,10 +225,15 @@
         btn.classList.toggle('is-active', isFull);
         icon.textContent = isFull ? '✕' : '⛶';
         label.textContent = isFull ? 'Keluar' : 'Layar Penuh';
-        btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Layar Penuh (F11)';
+        btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Klik: Layar Penuh | Geser: Naik/Turun';
       }
 
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        if (hasMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         if (getFullscreenElement()) {
           exitFullscreen();
         } else {
@@ -154,6 +247,10 @@
       document.addEventListener('fullscreenchange', updateButtonUI);
       document.addEventListener('webkitfullscreenchange', updateButtonUI);
     })();
+  </script>
+
+</body>
+</html>
   </script>
 
 </body>
