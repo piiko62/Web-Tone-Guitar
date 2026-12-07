@@ -8,7 +8,7 @@
   <title>Your Tone — Preset, IR &amp; NAM</title>
   <meta name="description" content="Koleksi Preset Efek Gitar, Impulse Responses (IR), dan file Neural Amp Modeler (NAM) siap pakai untuk sound gitar profesional.">
 
-  <!-- FAVICON (ISI DENGAN URL .PNG DARI FLATICON) -->
+  <!-- FAVICON -->
   <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/831/831280.png">
   <link rel="shortcut icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/831/831280.png">
   <link rel="apple-touch-icon" href="preview.png">
@@ -48,7 +48,7 @@
       display: block;
     }
 
-    /* TOMBOL FLOATING FULLSCREEN — EFEK OVERLAY SEMI-TRANSPARAN */
+    /* TOMBOL FLOATING FULLSCREEN — DESKTOP: SLIM VERTIKAL TANPA IKON */
     .fs-float-btn {
       position: fixed;
       right: 10px;
@@ -59,13 +59,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 8px;
+      gap: 4px;
+      padding: 9px 5px;
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.28);
       color: #fef3c7;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: grab;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
@@ -75,18 +75,28 @@
       opacity: 0.78;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
       touch-action: none;
+      outline: none;
     }
 
     .fs-float-btn.is-moved {
       transform: none;
     }
 
-    .fs-float-btn:hover {
-      opacity: 1;
-      background: rgba(245, 158, 11, 0.85);
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #111317;
+    /* Hover hanya aktif di perangkat dengan kursor mouse (Desktop), tidak nyangkut di HP */
+    @media (hover: hover) and (pointer: fine) {
+      .fs-float-btn:hover {
+        opacity: 1;
+        background: rgba(245, 158, 11, 0.85);
+        border-color: rgba(255, 255, 255, 0.35);
+        color: #111317;
+      }
+
+      .fs-float-btn.is-active:hover {
+        background: rgba(17, 19, 23, 0.82);
+        color: #ffffff;
+      }
     }
 
     .fs-float-btn.is-dragging {
@@ -103,17 +113,35 @@
       color: #ffffff;
     }
 
-    .fs-float-btn.is-active:hover {
-      background: rgba(17, 19, 23, 0.82);
+    .fs-drag-grip {
+      opacity: 0.55;
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: 1px;
     }
 
-    /* TAMPILAN MOBILE: IKON BULAT KECIL DENGAN KOTAK DI DALAMNYA */
+    /* Sembunyikan ikon di Desktop */
+    .fs-icon-svg {
+      display: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .fs-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    /* TAMPILAN MOBILE: BULAT KECIL DENGAN IKON FRAME */
     @media (max-width: 768px) {
       .fs-float-btn {
         flex-direction: row;
         right: 10px;
-        width: 44px;
-        height: 44px;
+        width: 42px;
+        height: 42px;
         padding: 0;
         border-radius: 50%;
       }
@@ -124,8 +152,7 @@
       }
 
       .fs-icon-svg {
-        width: 20px;
-        height: 20px;
+        display: block;
       }
     }
   </style>
@@ -134,13 +161,13 @@
 
   <iframe
     id="appFrame"
-    src="https://script.google.com/a/~/macros/s/AKfycbyP0Yh9XELaHUjWwGY5dn8Oj6w5TG6HDP-S7-_V3oQhk7lZeIGFMix_L9HPrfHC0bOn/exec"
+    src="https://script.google.com/a/\~/macros/s/AKfycbyP0Yh9XELaHUjWwGY5dn8Oj6w5TG6HDP-S7-\_V3oQhk7lZeIGFMix_L9HPrfHC0bOn/exec"
     title="Your Tone — Preset, IR &amp; NAM"
     allow="geolocation; fullscreen"
     allowfullscreen>
   </iframe>
 
-  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Layar Penuh | Geser: Naik/Turun" aria-label="Toggle Layar Penuh">
+  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Full View | Geser: Naik/Turun" aria-label="Toggle Full View">
     <span class="fs-drag-grip">⋯</span>
     <svg id="fsIconSvg" class="fs-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
@@ -148,7 +175,7 @@
       <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
       <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
     </svg>
-    <span id="fsLabel" class="fs-label">Layar Penuh</span>
+    <span id="fsLabel" class="fs-label">Full View</span>
   </button>
 
   <script>
@@ -258,8 +285,9 @@
         const isFull = !!getFullscreenElement();
         btn.classList.toggle('is-active', isFull);
         iconSvg.innerHTML = isFull ? ICON_EXIT : ICON_ENTER;
-        label.textContent = isFull ? 'Keluar' : 'Layar Penuh';
-        btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Klik: Layar Penuh | Geser: Naik/Turun';
+        label.textContent = isFull ? 'Exit' : 'Full View';
+        btn.title = isFull ? 'Keluar Full View (Esc)' : 'Klik: Full View | Geser: Naik/Turun';
+        btn.blur();
       }
 
       btn.addEventListener('click', function (e) {
@@ -276,6 +304,7 @@
             req.catch(function () {});
           }
         }
+        btn.blur();
       });
 
       document.addEventListener('fullscreenchange', updateButtonUI);
@@ -284,4 +313,4 @@
   </script>
 
 </body>
-</html>  
+</html>
